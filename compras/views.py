@@ -1,3 +1,20 @@
-from django.shortcuts import render
+from rest_framework import viewsets
 
-# Create your views here.
+from .models import Compra, Gasto
+from .serializers import CompraSerializer, GastoSerializer
+
+
+class CompraViewSet(viewsets.ModelViewSet):
+    queryset = Compra.objects.prefetch_related('detalles').all()
+    serializer_class = CompraSerializer
+
+    def perform_create(self, serializer):
+        serializer.save(usuario=self.request.user)
+
+
+class GastoViewSet(viewsets.ModelViewSet):
+    queryset = Gasto.objects.all()
+    serializer_class = GastoSerializer
+
+    def perform_create(self, serializer):
+        serializer.save(usuario=self.request.user)

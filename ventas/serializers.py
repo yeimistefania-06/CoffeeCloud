@@ -32,7 +32,7 @@ class VentaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Venta
         fields = ['id', 'cliente', 'usuario', 'caja', 'metodo_pago', 'fecha',
-                  'subtotal', 'descuento', 'total', 'estado', 'detalles']
+                    'subtotal', 'descuento', 'total', 'estado', 'detalles']
         read_only_fields = ['usuario', 'subtotal', 'total']
 
     def validate(self, data):
