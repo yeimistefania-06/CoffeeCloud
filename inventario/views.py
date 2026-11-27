@@ -1,3 +1,9 @@
-from django.shortcuts import render
+from rest_framework.routers import DefaultRouter
+from .views import EmpleadoViewSet
+
+router = DefaultRouter()
+router.register('empleados', EmpleadoViewSet)
+
+urlpatterns = router.urls
 
 # Create your views here.
