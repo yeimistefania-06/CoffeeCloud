@@ -1,9 +1,24 @@
-from rest_framework.routers import DefaultRouter
-from .views import EmpleadoViewSet
+from rest_framework import viewsets
 
-router = DefaultRouter()
-router.register('empleados', EmpleadoViewSet)
+from .models import Categoria, Producto, Proveedor
+from .serializers import CategoriaSerializer, ProductoSerializer, ProveedorSerializer
 
-urlpatterns = router.urls
+SIN_BORRAR = ['get', 'post', 'put', 'patch', 'head', 'options']
 
-# Create your views here.
+
+class CategoriaViewSet(viewsets.ModelViewSet):
+    queryset = Categoria.objects.all()
+    serializer_class = CategoriaSerializer
+    http_method_names = SIN_BORRAR
+
+
+class ProveedorViewSet(viewsets.ModelViewSet):
+    queryset = Proveedor.objects.all()
+    serializer_class = ProveedorSerializer
+    http_method_names = SIN_BORRAR
+
+
+class ProductoViewSet(viewsets.ModelViewSet):
+    queryset = Producto.objects.select_related('categoria').all()
+    serializer_class = ProductoSerializer
+    http_method_names = SIN_BORRAR

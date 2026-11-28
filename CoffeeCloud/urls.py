@@ -9,4 +9,7 @@ urlpatterns = [
     path('api/compras/', include('compras.urls')),
     path('api/empleados/', include('empleados.urls')),
     path('api/reportes/', include('reportes.urls')),
+    path('api/inventario/', include('inventario.urls')),
+    path('api-auth/', include('rest_framework.urls')),
+
 ]

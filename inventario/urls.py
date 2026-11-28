@@ -1,9 +1,9 @@
-from django.contrib import admin
-from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import CategoriaViewSet, ProductoViewSet, ProveedorViewSet
 
-urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('api/clientes/', include('clientes.urls')),
-    path('api/ventas/', include('ventas.urls')),
-    path('api/empleados/', include('empleados.urls')),
-]
+router = DefaultRouter()
+router.register('categorias', CategoriaViewSet)
+router.register('productos', ProductoViewSet)
+router.register('proveedores', ProveedorViewSet)
+
+urlpatterns = router.urls
