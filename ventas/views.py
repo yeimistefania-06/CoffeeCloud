@@ -20,6 +20,7 @@ class CajaViewSet(viewsets.ModelViewSet):
 class VentaViewSet(viewsets.ModelViewSet):
     queryset = Venta.objects.prefetch_related('detalles').all()
     serializer_class = VentaSerializer
+    http_method_names = ['get', 'post', 'head', 'options']
 
     def perform_create(self, serializer):
         serializer.save(usuario=self.request.user)
