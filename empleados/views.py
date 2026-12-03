@@ -1,5 +1,8 @@
 from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
+from ventas.comprobantes import comprobante_pago_nomina
 from .models import Empleado, Horario, Asistencia, Nomina, PagoNomina
 from .serializers import (
     EmpleadoSerializer, HorarioSerializer, AsistenciaSerializer,
@@ -31,4 +34,8 @@ class NominaViewSet(viewsets.ModelViewSet):
 
 class PagoNominaViewSet(viewsets.ModelViewSet):
     queryset = PagoNomina.objects.all()
-    serializer_class = PagoNominaSerializer   
+    serializer_class = PagoNominaSerializer
+
+    @action(detail=True, methods=['get'])
+    def comprobante(self, request, pk=None):
+        return Response(comprobante_pago_nomina(self.get_object()))

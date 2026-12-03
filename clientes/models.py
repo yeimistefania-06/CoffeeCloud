@@ -15,7 +15,8 @@ class Cliente(models.Model):
 
 
 class Credito(models.Model):
-    ESTADOS = [('pendiente', 'Pendiente'), ('pagado', 'Pagado'), ('vencido', 'Vencido')]
+    ESTADOS = [('pendiente', 'Pendiente'), ('pagado', 'Pagado'),
+               ('vencido', 'Vencido'), ('anulado', 'Anulado')]
 
     cliente = models.ForeignKey(Cliente, on_delete=models.PROTECT, related_name='creditos')
     venta = models.OneToOneField('ventas.Venta', on_delete=models.PROTECT, related_name='credito')
@@ -33,6 +34,9 @@ class Abono(models.Model):
     credito = models.ForeignKey(Credito, on_delete=models.PROTECT, related_name='abonos')
     usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     metodo_pago = models.ForeignKey('ventas.MetodoPago', on_delete=models.PROTECT)
+    referencia = models.CharField(max_length=60, blank=True)
+    caja = models.ForeignKey('ventas.Caja', null=True, blank=True,
+                             on_delete=models.PROTECT, related_name='abonos')
     fecha = models.DateTimeField(auto_now_add=True)
     monto = models.DecimalField(max_digits=12, decimal_places=2)
     observacion = models.CharField(max_length=200, blank=True)
@@ -80,4 +84,4 @@ class EstadoCuenta(models.Model):
     saldo_actual = models.DecimalField(max_digits=12, decimal_places=2, default=0)
 
     def __str__(self):
-        return f"{self.cliente} - corte {self.fecha_corte}"
+        return f"{self.cliente} - corte {self.fecha_corte}" 

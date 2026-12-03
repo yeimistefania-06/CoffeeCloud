@@ -100,6 +100,7 @@ class PagoNomina(models.Model):
 
     nomina = models.ForeignKey(Nomina, on_delete=models.PROTECT, related_name='pagos')
     metodo_pago = models.ForeignKey('ventas.MetodoPago', on_delete=models.PROTECT)
+    referencia = models.CharField(max_length=60, blank=True)
     fecha_pago = models.DateTimeField(default=timezone.now)
     valor_pagado = models.DecimalField(max_digits=12, decimal_places=2)
     estado = models.CharField(max_length=10, choices=ESTADOS, default='pagado')

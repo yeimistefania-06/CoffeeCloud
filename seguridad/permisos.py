@@ -15,7 +15,7 @@ LECTURA = {
 }
 
 ESCRITURA = {
-    CAJERO: {'caja', 'venta', 'cliente', 'abono', 'comprobantepago'},
+    CAJERO: {'caja', 'venta', 'cliente', 'abono'},
     INVENTARIO: {'producto', 'categoria', 'proveedor', 'compra'},
 }
 
@@ -42,8 +42,16 @@ class PermisoPorRol(BasePermission):
 
         es_lectura = request.method in SAFE_METHODS
         recurso = getattr(view, 'basename', None)
-        if recurso is None:  # por ejemplo, la página principal de la API
+        if recurso is None:
             return es_lectura
 
         tabla = LECTURA if es_lectura else ESCRITURA
         return recurso in tabla.get(rol, set())
+
+
+class EsAdministrador(BasePermission):
+    """Para acciones que solo el administrador puede hacer (anular, etc.)."""
+
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(user and user.is_authenticated and rol_de(user) == ADMIN)

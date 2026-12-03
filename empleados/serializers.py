@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.db import transaction
 from rest_framework import serializers
 
+from ventas.services import validar_referencia
 from .models import (
     Empleado, Horario, Asistencia, Nomina,
     Bonificacion, DescuentoNomina, PagoNomina,
@@ -134,8 +135,12 @@ class PagoNominaSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f'Esta nómina está {nomina.estado}, no se puede pagar.')
         if data['valor_pagado'] != nomina.salario_neto:
             raise serializers.ValidationError(
-                f'El pago debe ser igual al salario neto ({nomina.salario_neto}).'
-            )
+                f'El pago debe ser igual al salario neto ({nomina.salario_neto}).')
+
+        metodo = data['metodo_pago']
+        if not metodo.estado:
+            raise serializers.ValidationError('El método de pago está inactivo.')
+        data['referencia'] = validar_referencia(metodo, data.get('referencia'), entrada=False)
         return data
 
     @transaction.atomic
@@ -144,4 +149,4 @@ class PagoNominaSerializer(serializers.ModelSerializer):
         nomina = pago.nomina
         nomina.estado = 'pagada'
         nomina.save(update_fields=['estado'])
-        return pago  
+        return pago

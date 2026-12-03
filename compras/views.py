@@ -1,7 +1,14 @@
 from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
-from .models import Compra, Gasto
-from .serializers import CompraSerializer, GastoSerializer
+from seguridad.permisos import EsAdministrador
+from ventas.comprobantes import comprobante_pago_compra
+from .models import Compra, Gasto, PagoCompra
+from .serializers import (
+    CompraSerializer, GastoSerializer, PagoCompraSerializer, AnulacionSerializer,
+)
+from .services import anular_compra
 
 
 class CompraViewSet(viewsets.ModelViewSet):
@@ -12,10 +19,32 @@ class CompraViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(usuario=self.request.user)
 
+    @action(detail=True, methods=['post'], permission_classes=[EsAdministrador])
+    def anular(self, request, pk=None):
+        entrada = AnulacionSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        compra = anular_compra(self.get_object(), request.user, entrada.validated_data['motivo'])
+        return Response(CompraSerializer(compra).data)
+
+
+class PagoCompraViewSet(viewsets.ModelViewSet):
+    # solo el administrador: no está en las listas de permisos de otros roles
+    queryset = PagoCompra.objects.all()
+    serializer_class = PagoCompraSerializer
+    http_method_names = ['get', 'post', 'head', 'options']
+
+    def perform_create(self, serializer):
+        serializer.save(usuario=self.request.user)
+
+    @action(detail=True, methods=['get'])
+    def comprobante(self, request, pk=None):
+        return Response(comprobante_pago_compra(self.get_object()))
+
 
 class GastoViewSet(viewsets.ModelViewSet):
     queryset = Gasto.objects.all()
     serializer_class = GastoSerializer
+    http_method_names = ['get', 'post', 'head', 'options']
 
     def perform_create(self, serializer):
         serializer.save(usuario=self.request.user)
