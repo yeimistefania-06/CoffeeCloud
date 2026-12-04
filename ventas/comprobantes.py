@@ -29,8 +29,8 @@ def comprobante_venta(venta):
         'atendido_por': venta.usuario.get_username(),
         'lineas': [
             {'producto': d.producto.nombre, 'cantidad': d.cantidad,
-             'precio_unitario': d.precio_unitario, 'descuento': d.descuento,
-             'subtotal': d.subtotal}
+                'precio_unitario': d.precio_unitario, 'descuento': d.descuento,
+                'subtotal': d.subtotal}
             for d in venta.detalles.select_related('producto')
         ],
         'subtotal': venta.subtotal,
