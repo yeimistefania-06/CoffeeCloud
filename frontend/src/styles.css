@@ -1,1 +1,46 @@
-/* You can add global styles to this file, and also import other style files */
+:root { --cafe:#4e342e; --cafe-claro:#8d6e63; --crema:#f5efe6; --texto:#2b2118; --borde:#e0d6c8; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, sans-serif; background:var(--crema); color:var(--texto); }
+
+.cabecera { background:var(--cafe); color:#fff; display:flex; align-items:center; gap:1.5rem; padding:.75rem 1.25rem; flex-wrap:wrap; }
+.cabecera .marca { font-weight:700; font-size:1.2rem; }
+.cabecera nav { display:flex; gap:1rem; flex:1; flex-wrap:wrap; }
+.cabecera a { color:#f5efe6; text-decoration:none; padding-bottom:2px; }
+.cabecera a:hover { text-decoration:underline; }
+.cabecera a.activo { border-bottom:2px solid #f5efe6; }
+.usuario { display:flex; align-items:center; gap:.75rem; font-size:.9rem; }
+.usuario .rol { text-transform:capitalize; }
+main { max-width:1100px; margin:1.5rem auto; padding:0 1rem; }
+
+.tarjetas { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; }
+.tarjeta { background:#fff; border:1px solid var(--borde); border-radius:10px; padding:1rem 1.25rem; }
+.tarjeta .numero { font-size:1.8rem; font-weight:700; color:var(--cafe); }
+.tarjeta .etiqueta { color:var(--cafe-claro); font-size:.9rem; }
+
+button, .boton { background:var(--cafe); color:#fff; border:0; border-radius:6px; padding:.5rem 1rem; cursor:pointer; font-size:.95rem; text-decoration:none; display:inline-block; }
+button:hover, .boton:hover { background:var(--cafe-claro); }
+button:disabled { opacity:.6; cursor:default; }
+button.enlace { background:none; padding:0; color:inherit; text-decoration:underline; }
+button.secundario, .boton.secundario { background:#fff; color:var(--cafe); border:1px solid var(--borde); }
+
+input, select, textarea { padding:.5rem; border:1px solid var(--borde); border-radius:6px; font-size:1rem; width:100%; font-family:inherit; }
+input[type=checkbox] { width:auto; }
+label { display:block; margin:.75rem 0 .25rem; font-weight:600; }
+.check { display:flex; align-items:center; gap:.4rem; margin:0; font-weight:400; }
+
+.error { background:#fdecea; color:#8a1c1c; padding:.6rem .8rem; border-radius:6px; margin-bottom:1rem; }
+.aviso { background:#fff8e1; color:#6b5200; padding:.6rem .8rem; border-radius:6px; }
+.exito { background:#e8f5e9; color:#1b5e20; padding:.6rem .8rem; border-radius:6px; margin-bottom:1rem; }
+
+.barra { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+.filtros { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; margin:1rem 0; }
+.filtros input, .filtros select { width:auto; min-width:200px; }
+
+table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--borde); border-radius:10px; overflow:hidden; }
+th, td { padding:.6rem .8rem; text-align:left; border-bottom:1px solid var(--borde); }
+th { background:#efe6d8; font-size:.85rem; }
+td.num, th.num { text-align:right; }
+tr.bajo td { background:#fff3e0; }
+tr.inactivo td { color:#999; }
+.paginas { display:flex; gap:1rem; align-items:center; justify-content:center; margin:1rem 0; }
+.formulario { max-width:560px; }
