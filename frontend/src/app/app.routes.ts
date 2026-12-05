@@ -6,6 +6,7 @@ import { InicioPage } from './pages/inicio.page';
 import { LoginPage } from './pages/login.page';
 import { ProductoFormPage } from './pages/producto-form.page';
 import { ProductosPage } from './pages/productos.page';
+import { VenderPage } from './pages/vender.page';
 
 export const routes: Routes = [
   { path: 'login', component: LoginPage },
@@ -15,6 +16,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', component: InicioPage },
+      {
+        path: 'vender',
+        component: VenderPage,
+        canActivate: [rolGuard('administrador', 'cajero')],
+      },
       {
         path: 'productos',
         component: ProductosPage,
@@ -35,7 +41,7 @@ export const routes: Routes = [
         component: CajaPage,
         canActivate: [rolGuard('administrador', 'cajero')],
       },
-      // aquí irán ventas, clientes...
+      // aquí irán clientes, compras...
     ],
   },
   { path: '**', redirectTo: '' },

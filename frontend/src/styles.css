@@ -49,3 +49,10 @@ main a:not(.boton), main a:not(.boton):visited { color: var(--cafe); }
 main button.enlace { color: var(--cafe); }
 main h2 { margin: 1.5rem 0 .5rem; }
 .tarjeta h2 { margin-top: 0; }
+
+@media print {
+    .cabecera, .no-imprimir { display: none !important; }
+    body { background: #fff; }
+    main { margin: 0; max-width: none; padding: 0; }
+    .tarjeta { border: 0; }
+}
