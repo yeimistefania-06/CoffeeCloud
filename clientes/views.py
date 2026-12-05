@@ -68,6 +68,13 @@ class CreditoViewSet(viewsets.ModelViewSet):
     serializer_class = CreditoSerializer
     http_method_names = ['get', 'patch', 'head', 'options']
 
+    def get_queryset(self):
+        """Filtro opcional: ?cliente=<id>"""
+        qs = super().get_queryset().order_by('-fecha')
+        cliente = self.request.query_params.get('cliente')
+        if cliente and cliente.isdigit():
+            qs = qs.filter(cliente_id=int(cliente))
+        return qs
 
 class AbonoViewSet(viewsets.ModelViewSet):
     queryset = Abono.objects.select_related('comprobante').all()

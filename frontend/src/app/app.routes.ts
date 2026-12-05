@@ -2,6 +2,9 @@ import { Routes } from '@angular/router';
 import { authGuard, rolGuard } from './core/auth.guard';
 import { LayoutPage } from './layout/layout.page';
 import { CajaPage } from './pages/caja.page';
+import { ClienteDetallePage } from './pages/cliente-detalle.page';
+import { ClienteFormPage } from './pages/cliente-form.page';
+import { ClientesPage } from './pages/clientes.page';
 import { InicioPage } from './pages/inicio.page';
 import { LoginPage } from './pages/login.page';
 import { ProductoFormPage } from './pages/producto-form.page';
@@ -37,11 +40,31 @@ export const routes: Routes = [
         canActivate: [rolGuard('administrador', 'inventario')],
       },
       {
+        path: 'clientes',
+        component: ClientesPage,
+        canActivate: [rolGuard('administrador', 'cajero')],
+      },
+      {
+        path: 'clientes/nuevo',
+        component: ClienteFormPage,
+        canActivate: [rolGuard('administrador', 'cajero')],
+      },
+      {
+        path: 'clientes/:id/editar',
+        component: ClienteFormPage,
+        canActivate: [rolGuard('administrador', 'cajero')],
+      },
+      {
+        path: 'clientes/:id',
+        component: ClienteDetallePage,
+        canActivate: [rolGuard('administrador', 'cajero')],
+      },
+      {
         path: 'caja',
         component: CajaPage,
         canActivate: [rolGuard('administrador', 'cajero')],
       },
-      // aquí irán clientes, compras...
+      // aquí irán compras, empleados, reportes...
     ],
   },
   { path: '**', redirectTo: '' },
