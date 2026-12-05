@@ -44,3 +44,8 @@ tr.bajo td { background:#fff3e0; }
 tr.inactivo td { color:#999; }
 .paginas { display:flex; gap:1rem; align-items:center; justify-content:center; margin:1rem 0; }
 .formulario { max-width:560px; }
+.filtros input[type=checkbox] { min-width: 0; }
+main a:not(.boton), main a:not(.boton):visited { color: var(--cafe); }
+main button.enlace { color: var(--cafe); }
+main h2 { margin: 1.5rem 0 .5rem; }
+.tarjeta h2 { margin-top: 0; }
