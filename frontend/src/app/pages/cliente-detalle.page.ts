@@ -8,6 +8,8 @@ import { Cliente, ClientesService, ComprobanteAbono, Credito } from '../core/cli
 import { textoError } from '../core/errores';
 import { estadoCredito, EstadoCredito, fechaLocal, peso } from '../core/utils';
 import { MetodoCobro, MetodosAgrupados, VentasService } from '../core/ventas.service';
+import { ClienteAcuerdosComponent } from './cliente-acuerdos.component';
+import { ClienteEstadoCuentaComponent } from './cliente-estado-cuenta.component';
 
 type Forma = 'efectivo' | 'transferencia';
 
@@ -21,7 +23,7 @@ const ETIQUETAS: Record<EstadoCredito, string> = {
 @Component({
     selector: 'app-cliente-detalle-page',
     standalone: true,
-    imports: [RouterLink, FormsModule, DatePipe],
+    imports: [RouterLink, FormsModule, DatePipe, ClienteAcuerdosComponent, ClienteEstadoCuentaComponent],
     styles: [
         `
         .formas { display: flex; gap: 0.5rem; margin: 0.5rem 0; }
@@ -199,6 +201,9 @@ const ETIQUETAS: Record<EstadoCredito, string> = {
                 </p>
             </div>
             }
+
+            <app-cliente-acuerdos [clienteId]="cl.id" [creditos]="creditos()" />
+            <app-cliente-estado-cuenta [clienteId]="cl.id" [creditos]="creditos()" />
         } @else if (!error()) {
             <p>Cargando…</p>
         }

@@ -30,3 +30,14 @@ export function estadoCredito(
     if (c.fecha_vencimiento && c.fecha_vencimiento < hoy) return 'vencido';
     return 'pendiente';
     }
+
+/** Suma meses a una fecha AAAA-MM-DD; si el día no existe en el mes destino, usa el último día. */
+export function sumarMeses(fecha: string, meses: number): string {
+    const [a, m, d] = fecha.split('-').map(Number);
+    const indice = m - 1 + meses;
+    const anio = a + Math.floor(indice / 12);
+    const mes = ((indice % 12) + 12) % 12;
+    const ultimo = new Date(anio, mes + 1, 0).getDate();
+    const dia = Math.min(d, ultimo);
+    return `${anio}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+}

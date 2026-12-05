@@ -71,6 +71,57 @@ export interface ComprobanteAbono {
     observacion: string;
 }
 
+export interface Acuerdo {
+    id: number;
+    credito: number;
+    fecha_acuerdo: string;
+    monto_acordado: string;
+    numero_cuotas: number;
+    valor_cuota: string;
+    fecha_inicio: string;
+    fecha_fin: string;
+    estado: string; // activo, cumplido, incumplido
+    pagado_desde_acuerdo: string;
+    cuotas_cubiertas: number;
+    cuotas_vencidas: number;
+    al_dia: boolean;
+}
+
+export interface AcuerdoNuevo {
+    credito: number;
+    monto_acordado: number;
+    numero_cuotas: number;
+    fecha_inicio: string;
+}
+
+export interface MovimientoEstado {
+    fecha: string;
+    tipo: 'credito' | 'abono';
+    referencia: string;
+    valor: string;
+}
+
+export interface EstadoCuentaDatos {
+    cliente: string;
+    desde: string;
+    hasta: string;
+    saldo_anterior: string;
+    total_creditos: string;
+    total_abonos: string;
+    saldo_actual: string;
+    movimientos: MovimientoEstado[];
+}
+
+export interface Corte {
+    id: number;
+    cliente: number;
+    fecha_corte: string;
+    saldo_anterior: string;
+    total_creditos: string;
+    total_abonos: string;
+    saldo_actual: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ClientesService {
     private http = inject(HttpClient);
@@ -104,5 +155,39 @@ export class ClientesService {
 
     comprobanteAbono(abonoId: number): Observable<ComprobanteAbono> {
         return this.http.get<ComprobanteAbono>(`${this.base}/abonos/${abonoId}/comprobante/`);
+    }
+
+    // ---- acuerdos de pago
+    acuerdos(clienteId: number): Observable<Acuerdo[]> {
+        const params = new HttpParams().set('cliente', String(clienteId));
+        return this.http.get<Acuerdo[]>(`${this.base}/acuerdos-pago/`, { params });
+    }
+
+    crearAcuerdo(datos: AcuerdoNuevo): Observable<Acuerdo> {
+        return this.http.post<Acuerdo>(`${this.base}/acuerdos-pago/`, datos);
+    }
+
+    marcarIncumplido(id: number): Observable<Acuerdo> {
+        return this.http.post<Acuerdo>(`${this.base}/acuerdos-pago/${id}/marcar-incumplido/`, {});
+    }
+
+    // ---- estado de cuenta
+    estadoCuenta(clienteId: number, desde?: string, hasta?: string): Observable<EstadoCuentaDatos> {
+        let params = new HttpParams();
+        if (desde) params = params.set('desde', desde);
+        if (hasta) params = params.set('hasta', hasta);
+        return this.http.get<EstadoCuentaDatos>(`${this.base}/clientes/${clienteId}/estado-cuenta/`, { params });
+    }
+
+    generarCorte(clienteId: number, hasta?: string): Observable<EstadoCuentaDatos> {
+        return this.http.post<EstadoCuentaDatos>(
+        `${this.base}/clientes/${clienteId}/generar-corte/`,
+        hasta ? { hasta } : {},
+        );
+    }
+
+    cortes(clienteId: number): Observable<Corte[]> {
+        const params = new HttpParams().set('cliente', String(clienteId));
+        return this.http.get<Corte[]>(`${this.base}/estados-cuenta/`, { params });
     }
 }
