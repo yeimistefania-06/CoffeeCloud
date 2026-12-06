@@ -5,6 +5,9 @@ import { CajaPage } from './pages/caja.page';
 import { ClienteDetallePage } from './pages/cliente-detalle.page';
 import { ClienteFormPage } from './pages/cliente-form.page';
 import { ClientesPage } from './pages/clientes.page';
+import { CompraDetallePage } from './pages/compra-detalle.page';
+import { CompraFormPage } from './pages/compra-form.page';
+import { ComprasPage } from './pages/compras.page';
 import { InicioPage } from './pages/inicio.page';
 import { LoginPage } from './pages/login.page';
 import { ProductoFormPage } from './pages/producto-form.page';
@@ -40,6 +43,21 @@ export const routes: Routes = [
         canActivate: [rolGuard('administrador', 'inventario')],
       },
       {
+        path: 'compras',
+        component: ComprasPage,
+        canActivate: [rolGuard('administrador', 'inventario')],
+      },
+      {
+        path: 'compras/nueva',
+        component: CompraFormPage,
+        canActivate: [rolGuard('administrador', 'inventario')],
+      },
+      {
+        path: 'compras/:id',
+        component: CompraDetallePage,
+        canActivate: [rolGuard('administrador', 'inventario')],
+      },
+      {
         path: 'clientes',
         component: ClientesPage,
         canActivate: [rolGuard('administrador', 'cajero')],
@@ -64,7 +82,7 @@ export const routes: Routes = [
         component: CajaPage,
         canActivate: [rolGuard('administrador', 'cajero')],
       },
-      // aquí irán compras, empleados, reportes...
+      // aquí irán cuentas, empleados, reportes...
     ],
   },
   { path: '**', redirectTo: '' },

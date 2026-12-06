@@ -18,18 +18,25 @@ import { estadoCredito, fechaLocal, peso, sumarMeses } from '../core/utils';
         `,
     ],
     template: `
-        <div class="barra" style="margin-top:2rem">
+    <div class="barra" style="margin-top:2rem">
         <h2 style="margin:0">Acuerdos de pago</h2>
         @if (puedeGestionar() && !mostrarForm() && elegibles().length > 0) {
-            <button type="button" (click)="abrirForm()">+ Nuevo acuerdo</button>
+        <button type="button" (click)="abrirForm()">+ Nuevo acuerdo</button>
         }
-        </div>
-        <p>
+    </div>
+
+    @if (!puedeGestionar()) {
+        <p class="aviso">Solo el administrador puede crear acuerdos de pago. Su rol actual es «{{ rolActual() }}».</p>
+    } @else if (elegibles().length === 0 && !cargando()) {
+        <p class="aviso">Este cliente no tiene créditos abiertos sin un acuerdo activo.</p>
+    }
+
+    <p>
         <small>
-            Un acuerdo divide la deuda de un crédito en cuotas mensuales. No mueve dinero: los abonos se registran
-            normalmente y aquí se ve si el cliente va al día.
+        Un acuerdo divide la deuda de un crédito en cuotas mensuales. No mueve dinero: los abonos se registran
+        normalmente y aquí se ve si el cliente va al día.
         </small>
-        </p>
+    </p>
 
         @if (error()) { <div class="error">{{ error() }}</div> }
         @if (exito()) { <div class="exito">{{ exito() }}</div> }
@@ -167,6 +174,8 @@ export class ClienteAcuerdosComponent {
 
     puedeGestionar = computed(() => this.auth.rol() === 'administrador');
     lista = computed(() => this.acuerdos());
+
+    rolActual = computed(() => this.auth.rol() ?? 'sin rol');
 
     /** Créditos abiertos que todavía no tienen un acuerdo activo. */
     elegibles = computed(() =>

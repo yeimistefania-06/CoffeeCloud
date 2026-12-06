@@ -12,9 +12,11 @@ class AnulacionSerializer(serializers.Serializer):
 
 
 class DetalleCompraSerializer(serializers.ModelSerializer):
+    producto_nombre = serializers.CharField(source='producto.nombre', read_only=True)
+
     class Meta:
         model = DetalleCompra
-        fields = ['id', 'producto', 'cantidad', 'precio_unitario', 'subtotal']
+        fields = ['id', 'producto', 'producto_nombre', 'cantidad', 'precio_unitario', 'subtotal']
         read_only_fields = ['subtotal']
         extra_kwargs = {
             'cantidad': {'min_value': 1},
@@ -24,11 +26,14 @@ class DetalleCompraSerializer(serializers.ModelSerializer):
 
 class CompraSerializer(serializers.ModelSerializer):
     detalles = DetalleCompraSerializer(many=True)
+    proveedor_nombre = serializers.CharField(source='proveedor.nombre', read_only=True)
+    usuario_nombre = serializers.CharField(source='usuario.username', read_only=True)
 
     class Meta:
         model = Compra
-        fields = ['id', 'proveedor', 'usuario', 'fecha', 'subtotal', 'total', 'deuda',
-                  'estado', 'detalles', 'motivo_anulacion', 'fecha_anulacion']
+        fields = ['id', 'proveedor', 'proveedor_nombre', 'usuario', 'usuario_nombre', 'fecha',
+                    'subtotal', 'total', 'deuda', 'estado', 'detalles',
+                    'motivo_anulacion', 'fecha_anulacion']
         read_only_fields = ['usuario', 'fecha', 'subtotal', 'total', 'deuda',
                             'motivo_anulacion', 'fecha_anulacion']
 
@@ -65,6 +70,9 @@ class CompraSerializer(serializers.ModelSerializer):
 
 
 class PagoCompraSerializer(serializers.ModelSerializer):
+    metodo_nombre = serializers.CharField(source='metodo_pago.nombre', read_only=True)
+    usuario_nombre = serializers.CharField(source='usuario.username', read_only=True)
+
     class Meta:
         model = PagoCompra
         fields = '__all__'

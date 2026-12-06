@@ -45,6 +45,7 @@ export class LayoutPage {
         { ruta: '/', texto: 'Inicio', roles: ['administrador', 'cajero', 'inventario'] },
         { ruta: '/vender', texto: 'Vender', roles: ['administrador', 'cajero'] },
         { ruta: '/productos', texto: 'Productos', roles: ['administrador', 'cajero', 'inventario'] },
+        { ruta: '/compras', texto: 'Compras', roles: ['administrador', 'inventario'] },
         { ruta: '/clientes', texto: 'Clientes', roles: ['administrador', 'cajero'] },
         { ruta: '/caja', texto: 'Caja', roles: ['administrador', 'cajero'] },
     ];

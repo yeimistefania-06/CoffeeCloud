@@ -12,7 +12,10 @@ from .services import anular_compra
 
 
 class CompraViewSet(viewsets.ModelViewSet):
-    queryset = Compra.objects.prefetch_related('detalles').all()
+    queryset = (Compra.objects
+                .select_related('proveedor', 'usuario')
+                .prefetch_related('detalles__producto')
+                .order_by('-fecha', '-id'))
     serializer_class = CompraSerializer
     http_method_names = ['get', 'post', 'head', 'options']
 
@@ -29,9 +32,17 @@ class CompraViewSet(viewsets.ModelViewSet):
 
 class PagoCompraViewSet(viewsets.ModelViewSet):
     # solo el administrador: no está en las listas de permisos de otros roles
-    queryset = PagoCompra.objects.all()
+    queryset = PagoCompra.objects.select_related('metodo_pago', 'usuario').all()
     serializer_class = PagoCompraSerializer
     http_method_names = ['get', 'post', 'head', 'options']
+
+    def get_queryset(self):
+        """Filtro opcional: ?compra=<id>"""
+        qs = super().get_queryset().order_by('-fecha', '-id')
+        compra = self.request.query_params.get('compra')
+        if compra and compra.isdigit():
+            qs = qs.filter(compra_id=int(compra))
+        return qs
 
     def perform_create(self, serializer):
         serializer.save(usuario=self.request.user)
