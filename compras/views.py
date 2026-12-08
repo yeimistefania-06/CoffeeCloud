@@ -9,6 +9,7 @@ from .serializers import (
     CompraSerializer, GastoSerializer, PagoCompraSerializer, AnulacionSerializer,
 )
 from .services import anular_compra
+from django.utils.dateparse import parse_date
 
 
 class CompraViewSet(viewsets.ModelViewSet):
@@ -53,9 +54,20 @@ class PagoCompraViewSet(viewsets.ModelViewSet):
 
 
 class GastoViewSet(viewsets.ModelViewSet):
-    queryset = Gasto.objects.all()
+    queryset = Gasto.objects.select_related('metodo_pago').all()
     serializer_class = GastoSerializer
     http_method_names = ['get', 'post', 'head', 'options']
+
+    def get_queryset(self):
+        """Filtros opcionales: ?desde=AAAA-MM-DD&hasta=AAAA-MM-DD"""
+        qs = super().get_queryset().order_by('-fecha', '-id')
+        desde = parse_date(self.request.query_params.get('desde', ''))
+        hasta = parse_date(self.request.query_params.get('hasta', ''))
+        if desde:
+            qs = qs.filter(fecha__date__gte=desde)
+        if hasta:
+            qs = qs.filter(fecha__date__lte=hasta)
+        return qs
 
     def perform_create(self, serializer):
         serializer.save(usuario=self.request.user)

@@ -48,8 +48,8 @@ export class LayoutPage {
         { ruta: '/compras', texto: 'Compras', roles: ['administrador', 'inventario'] },
         { ruta: '/clientes', texto: 'Clientes', roles: ['administrador', 'cajero'] },
         { ruta: '/caja', texto: 'Caja', roles: ['administrador', 'cajero'] },
+        { ruta: '/cuentas', texto: 'Cuentas', roles: ['administrador'] },
     ];
-
     menu = computed(() => this.todas.filter((e) => e.roles.includes(this.auth.rol() ?? '')));
 
     constructor() {

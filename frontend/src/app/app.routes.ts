@@ -8,6 +8,7 @@ import { ClientesPage } from './pages/clientes.page';
 import { CompraDetallePage } from './pages/compra-detalle.page';
 import { CompraFormPage } from './pages/compra-form.page';
 import { ComprasPage } from './pages/compras.page';
+import { CuentasPage } from './pages/cuentas.page';
 import { InicioPage } from './pages/inicio.page';
 import { LoginPage } from './pages/login.page';
 import { ProductoFormPage } from './pages/producto-form.page';
@@ -82,7 +83,12 @@ export const routes: Routes = [
         component: CajaPage,
         canActivate: [rolGuard('administrador', 'cajero')],
       },
-      // aquí irán cuentas, empleados, reportes...
+      {
+        path: 'cuentas',
+        component: CuentasPage,
+        canActivate: [rolGuard('administrador')],
+      },
+      // aquí irán empleados, reportes...
     ],
   },
   { path: '**', redirectTo: '' },

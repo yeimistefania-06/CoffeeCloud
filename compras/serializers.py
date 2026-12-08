@@ -117,7 +117,7 @@ class GastoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Gasto
         fields = '__all__'
-        read_only_fields = ['usuario']
+        read_only_fields = ['usuario', 'caja']
 
     def validate(self, data):
         if data['valor'] <= 0:
@@ -131,7 +131,9 @@ class GastoSerializer(serializers.ModelSerializer):
         else:
             data['referencia'] = ''  # sin método se asume efectivo
 
-        caja = data.get('caja')
-        if caja and caja.estado != 'abierta':
-            raise serializers.ValidationError('La caja seleccionada está cerrada.')
+        # la caja abierta se asocia siempre, para que el cierre muestre también las transferencias
+        caja = caja_abierta_de(self.context['request'].user)
+        if (metodo is None or metodo.es_efectivo) and not caja:
+            raise serializers.ValidationError('Para pagar un gasto en efectivo debe tener una caja abierta.')
+        data['caja'] = caja
         return data
