@@ -13,6 +13,8 @@ import { InicioPage } from './pages/inicio.page';
 import { LoginPage } from './pages/login.page';
 import { ProductoFormPage } from './pages/producto-form.page';
 import { ProductosPage } from './pages/productos.page';
+import { ReporteDetallePage } from './pages/reporte-detalle.page';
+import { ReportesPage } from './pages/reportes.page';
 import { VenderPage } from './pages/vender.page';
 
 export const routes: Routes = [
@@ -88,7 +90,17 @@ export const routes: Routes = [
         component: CuentasPage,
         canActivate: [rolGuard('administrador')],
       },
-      // aquí irán empleados, reportes...
+      {
+        path: 'reportes',
+        component: ReportesPage,
+        canActivate: [rolGuard('administrador')],
+      },
+      {
+        path: 'reportes/:id',
+        component: ReporteDetallePage,
+        canActivate: [rolGuard('administrador')],
+      },
+      // aquí irán empleados...
     ],
   },
   { path: '**', redirectTo: '' },
