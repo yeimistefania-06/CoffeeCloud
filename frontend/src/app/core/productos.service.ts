@@ -6,6 +6,13 @@ import { API_URL } from './config';
 export interface Categoria {
     id: number;
     nombre: string;
+    descripcion?: string;
+    estado: boolean;
+}
+
+export interface DatosCategoria {
+    nombre: string;
+    descripcion: string;
     estado: boolean;
 }
 
@@ -39,22 +46,26 @@ export class ProductosService {
     private base = `${API_URL}/inventario`;
 
     listar(): Observable<Producto[]> {
-    return this.http.get<Producto[]>(`${this.base}/productos/`);
+        return this.http.get<Producto[]>(`${this.base}/productos/`);
     }
 
     obtener(id: number): Observable<Producto> {
-    return this.http.get<Producto>(`${this.base}/productos/${id}/`);
+        return this.http.get<Producto>(`${this.base}/productos/${id}/`);
     }
 
     crear(datos: DatosProducto): Observable<Producto> {
-    return this.http.post<Producto>(`${this.base}/productos/`, datos);
+        return this.http.post<Producto>(`${this.base}/productos/`, datos);
     }
 
     actualizar(id: number, datos: Partial<DatosProducto>): Observable<Producto> {
-    return this.http.patch<Producto>(`${this.base}/productos/${id}/`, datos);
+        return this.http.patch<Producto>(`${this.base}/productos/${id}/`, datos);
     }
 
     categorias(): Observable<Categoria[]> {
-    return this.http.get<Categoria[]>(`${this.base}/categorias/`);
+        return this.http.get<Categoria[]>(`${this.base}/categorias/`);
+    }
+
+    crearCategoria(datos: DatosCategoria): Observable<Categoria> {
+        return this.http.post<Categoria>(`${this.base}/categorias/`, datos);
     }
 }

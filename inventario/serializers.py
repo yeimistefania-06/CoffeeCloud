@@ -9,6 +9,17 @@ class CategoriaSerializer(serializers.ModelSerializer):
         model = Categoria
         fields = '__all__'
 
+    def validate_nombre(self, valor):
+        valor = valor.strip()
+        if not valor:
+            raise serializers.ValidationError('Escriba el nombre de la categoría.')
+        repetidas = Categoria.objects.filter(nombre__iexact=valor)
+        if self.instance:
+            repetidas = repetidas.exclude(pk=self.instance.pk)
+        if repetidas.exists():
+            raise serializers.ValidationError('Ya existe una categoría con ese nombre.')
+        return valor
+
 
 class ProveedorSerializer(serializers.ModelSerializer):
     class Meta:
