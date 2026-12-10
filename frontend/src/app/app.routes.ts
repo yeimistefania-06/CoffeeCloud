@@ -9,6 +9,9 @@ import { CompraDetallePage } from './pages/compra-detalle.page';
 import { CompraFormPage } from './pages/compra-form.page';
 import { ComprasPage } from './pages/compras.page';
 import { CuentasPage } from './pages/cuentas.page';
+import { EmpleadoDetallePage } from './pages/empleado-detalle.page';
+import { EmpleadoFormPage } from './pages/empleado-form.page';
+import { EmpleadosPage } from './pages/empleados.page';
 import { InicioPage } from './pages/inicio.page';
 import { LoginPage } from './pages/login.page';
 import { ProductoFormPage } from './pages/producto-form.page';
@@ -91,6 +94,26 @@ export const routes: Routes = [
         canActivate: [rolGuard('administrador')],
       },
       {
+        path: 'empleados',
+        component: EmpleadosPage,
+        canActivate: [rolGuard('administrador')],
+      },
+      {
+        path: 'empleados/nuevo',
+        component: EmpleadoFormPage,
+        canActivate: [rolGuard('administrador')],
+      },
+      {
+        path: 'empleados/:id/editar',
+        component: EmpleadoFormPage,
+        canActivate: [rolGuard('administrador')],
+      },
+      {
+        path: 'empleados/:id',
+        component: EmpleadoDetallePage,
+        canActivate: [rolGuard('administrador')],
+      },
+      {
         path: 'reportes',
         component: ReportesPage,
         canActivate: [rolGuard('administrador')],
@@ -100,7 +123,6 @@ export const routes: Routes = [
         component: ReporteDetallePage,
         canActivate: [rolGuard('administrador')],
       },
-      // aquí irán empleados...
     ],
   },
   { path: '**', redirectTo: '' },

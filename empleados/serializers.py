@@ -15,6 +15,22 @@ class EmpleadoSerializer(serializers.ModelSerializer):
         model = Empleado
         fields = '__all__'
 
+    def validate_nombre(self, valor):
+        valor = valor.strip()
+        if not valor:
+            raise serializers.ValidationError('Escriba el nombre.')
+        return valor
+
+    def validate_documento(self, valor):
+        valor = valor.strip()
+        if not valor:
+            raise serializers.ValidationError('Escriba el documento.')
+        return valor
+
+    def validate_salario_base(self, valor):
+        if valor < 0:
+            raise serializers.ValidationError('El salario no puede ser negativo.')
+        return valor
 
 class HorarioSerializer(serializers.ModelSerializer):
     class Meta:
