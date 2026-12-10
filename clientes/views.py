@@ -5,6 +5,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
+from seguridad.permisos import EsAdministrador
 from ventas.comprobantes import comprobante_abono
 from .models import Cliente, Credito, Abono, ComprobantePago, AcuerdoPago, EstadoCuenta
 from .serializers import (
@@ -46,7 +47,8 @@ class ClienteViewSet(viewsets.ModelViewSet):
                                         request.query_params.get('hasta'))
         return Response(calcular_estado_cuenta(cliente, desde, hasta))
 
-    @action(detail=True, methods=['post'], url_path='generar-corte')
+    @action(detail=True, methods=['post'], url_path='generar-corte',
+            permission_classes=[EsAdministrador])
     def generar_corte(self, request, pk=None):
         """Guarda una copia del estado de cuenta (por ejemplo, el cierre de mes)."""
         cliente = self.get_object()
@@ -67,6 +69,14 @@ class CreditoViewSet(viewsets.ModelViewSet):
     queryset = Credito.objects.select_related('cliente').all()
     serializer_class = CreditoSerializer
     http_method_names = ['get', 'patch', 'head', 'options']
+
+    def get_queryset(self):
+        """Filtro opcional: ?cliente=<id>"""
+        qs = super().get_queryset().order_by('-fecha')
+        cliente = self.request.query_params.get('cliente')
+        if cliente and cliente.isdigit():
+            qs = qs.filter(cliente_id=int(cliente))
+        return qs
 
 
 class AbonoViewSet(viewsets.ModelViewSet):
@@ -92,6 +102,14 @@ class AcuerdoPagoViewSet(viewsets.ModelViewSet):
     serializer_class = AcuerdoPagoSerializer
     http_method_names = ['get', 'post', 'head', 'options']
 
+    def get_queryset(self):
+        """Filtro opcional: ?cliente=<id>"""
+        qs = super().get_queryset().select_related('credito').order_by('-id')
+        cliente = self.request.query_params.get('cliente')
+        if cliente and cliente.isdigit():
+            qs = qs.filter(credito__cliente_id=int(cliente))
+        return qs
+
     @action(detail=True, methods=['post'], url_path='marcar-incumplido')
     def marcar_incumplido(self, request, pk=None):
         acuerdo = self.get_object()
@@ -105,3 +123,11 @@ class AcuerdoPagoViewSet(viewsets.ModelViewSet):
 class EstadoCuentaViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = EstadoCuenta.objects.all()
     serializer_class = EstadoCuentaSerializer
+
+    def get_queryset(self):
+        """Filtro opcional: ?cliente=<id>"""
+        qs = super().get_queryset().order_by('-fecha_corte')
+        cliente = self.request.query_params.get('cliente')
+        if cliente and cliente.isdigit():
+            qs = qs.filter(cliente_id=int(cliente))
+        return qs

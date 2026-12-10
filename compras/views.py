@@ -9,10 +9,14 @@ from .serializers import (
     CompraSerializer, GastoSerializer, PagoCompraSerializer, AnulacionSerializer,
 )
 from .services import anular_compra
+from django.utils.dateparse import parse_date
 
 
 class CompraViewSet(viewsets.ModelViewSet):
-    queryset = Compra.objects.prefetch_related('detalles').all()
+    queryset = (Compra.objects
+                .select_related('proveedor', 'usuario')
+                .prefetch_related('detalles__producto')
+                .order_by('-fecha', '-id'))
     serializer_class = CompraSerializer
     http_method_names = ['get', 'post', 'head', 'options']
 
@@ -29,9 +33,17 @@ class CompraViewSet(viewsets.ModelViewSet):
 
 class PagoCompraViewSet(viewsets.ModelViewSet):
     # solo el administrador: no está en las listas de permisos de otros roles
-    queryset = PagoCompra.objects.all()
+    queryset = PagoCompra.objects.select_related('metodo_pago', 'usuario').all()
     serializer_class = PagoCompraSerializer
     http_method_names = ['get', 'post', 'head', 'options']
+
+    def get_queryset(self):
+        """Filtro opcional: ?compra=<id>"""
+        qs = super().get_queryset().order_by('-fecha', '-id')
+        compra = self.request.query_params.get('compra')
+        if compra and compra.isdigit():
+            qs = qs.filter(compra_id=int(compra))
+        return qs
 
     def perform_create(self, serializer):
         serializer.save(usuario=self.request.user)
@@ -42,9 +54,20 @@ class PagoCompraViewSet(viewsets.ModelViewSet):
 
 
 class GastoViewSet(viewsets.ModelViewSet):
-    queryset = Gasto.objects.all()
+    queryset = Gasto.objects.select_related('metodo_pago').all()
     serializer_class = GastoSerializer
     http_method_names = ['get', 'post', 'head', 'options']
+
+    def get_queryset(self):
+        """Filtros opcionales: ?desde=AAAA-MM-DD&hasta=AAAA-MM-DD"""
+        qs = super().get_queryset().order_by('-fecha', '-id')
+        desde = parse_date(self.request.query_params.get('desde', ''))
+        hasta = parse_date(self.request.query_params.get('hasta', ''))
+        if desde:
+            qs = qs.filter(fecha__date__gte=desde)
+        if hasta:
+            qs = qs.filter(fecha__date__lte=hasta)
+        return qs
 
     def perform_create(self, serializer):
         serializer.save(usuario=self.request.user)

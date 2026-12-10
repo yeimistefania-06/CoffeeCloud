@@ -12,9 +12,11 @@ class AnulacionSerializer(serializers.Serializer):
 
 
 class DetalleCompraSerializer(serializers.ModelSerializer):
+    producto_nombre = serializers.CharField(source='producto.nombre', read_only=True)
+
     class Meta:
         model = DetalleCompra
-        fields = ['id', 'producto', 'cantidad', 'precio_unitario', 'subtotal']
+        fields = ['id', 'producto', 'producto_nombre', 'cantidad', 'precio_unitario', 'subtotal']
         read_only_fields = ['subtotal']
         extra_kwargs = {
             'cantidad': {'min_value': 1},
@@ -24,11 +26,14 @@ class DetalleCompraSerializer(serializers.ModelSerializer):
 
 class CompraSerializer(serializers.ModelSerializer):
     detalles = DetalleCompraSerializer(many=True)
+    proveedor_nombre = serializers.CharField(source='proveedor.nombre', read_only=True)
+    usuario_nombre = serializers.CharField(source='usuario.username', read_only=True)
 
     class Meta:
         model = Compra
-        fields = ['id', 'proveedor', 'usuario', 'fecha', 'subtotal', 'total', 'deuda',
-                  'estado', 'detalles', 'motivo_anulacion', 'fecha_anulacion']
+        fields = ['id', 'proveedor', 'proveedor_nombre', 'usuario', 'usuario_nombre', 'fecha',
+                    'subtotal', 'total', 'deuda', 'estado', 'detalles',
+                    'motivo_anulacion', 'fecha_anulacion']
         read_only_fields = ['usuario', 'fecha', 'subtotal', 'total', 'deuda',
                             'motivo_anulacion', 'fecha_anulacion']
 
@@ -65,6 +70,9 @@ class CompraSerializer(serializers.ModelSerializer):
 
 
 class PagoCompraSerializer(serializers.ModelSerializer):
+    metodo_nombre = serializers.CharField(source='metodo_pago.nombre', read_only=True)
+    usuario_nombre = serializers.CharField(source='usuario.username', read_only=True)
+
     class Meta:
         model = PagoCompra
         fields = '__all__'
@@ -109,7 +117,7 @@ class GastoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Gasto
         fields = '__all__'
-        read_only_fields = ['usuario']
+        read_only_fields = ['usuario', 'caja']
 
     def validate(self, data):
         if data['valor'] <= 0:
@@ -123,7 +131,9 @@ class GastoSerializer(serializers.ModelSerializer):
         else:
             data['referencia'] = ''  # sin método se asume efectivo
 
-        caja = data.get('caja')
-        if caja and caja.estado != 'abierta':
-            raise serializers.ValidationError('La caja seleccionada está cerrada.')
+        # la caja abierta se asocia siempre, para que el cierre muestre también las transferencias
+        caja = caja_abierta_de(self.context['request'].user)
+        if (metodo is None or metodo.es_efectivo) and not caja:
+            raise serializers.ValidationError('Para pagar un gasto en efectivo debe tener una caja abierta.')
+        data['caja'] = caja
         return data

@@ -39,7 +39,7 @@ class AbonoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Abono
         fields = ['id', 'credito', 'usuario', 'metodo_pago', 'referencia', 'caja', 'fecha',
-                  'monto', 'observacion', 'comprobante']
+                    'monto', 'observacion', 'comprobante']
         read_only_fields = ['usuario', 'caja', 'fecha']
 
     def validate(self, data):
@@ -99,7 +99,7 @@ class AcuerdoPagoSerializer(serializers.ModelSerializer):
         model = AcuerdoPago
         fields = '__all__'
         read_only_fields = ['fecha_acuerdo', 'valor_cuota', 'fecha_fin', 'estado']
-        extra_kwargs = {'numero_cuotas': {'min_value': 1}}
+        extra_kwargs = {'numero_cuotas': {'min_value': 1, 'max_value': 60}}
 
     def get_pagado_desde_acuerdo(self, obj):
         abonos = obj.credito.abonos.filter(fecha__date__gte=obj.fecha_acuerdo)
@@ -113,7 +113,7 @@ class AcuerdoPagoSerializer(serializers.ModelSerializer):
     def get_cuotas_vencidas(self, obj):
         hoy = timezone.localdate()
         return sum(1 for k in range(obj.numero_cuotas)
-                   if sumar_meses(obj.fecha_inicio, k) <= hoy)
+                    if sumar_meses(obj.fecha_inicio, k) <= hoy)
 
     def get_al_dia(self, obj):
         return self.get_cuotas_cubiertas(obj) >= self.get_cuotas_vencidas(obj)
